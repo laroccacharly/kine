@@ -19,14 +19,14 @@ export interface TargetFormProps<M> {
 }
 
 export const TargetForm = <M>(h: Html.H<M>, props: TargetFormProps<M>) =>
-  h.form.class("form").on("submit", () => props.onSubmit).children(
-    h.span.class("label").children("World target"),
+  h.form.class("rail-section is-target").on("submit", () => props.onSubmit).children(
+    h.h2.class("rail-title").children(h.span.class("ring").attr("aria-hidden", "true"), "Target"),
     h.div.class("field-pair").children(
       NumberField(h, {
         id: "target-x",
         label: "X",
         unit: "m",
-        step: "0.1",
+        step: "any",
         value: props.draft.x,
         onInput: (value) => props.onInput("x", value),
       }),
@@ -34,7 +34,7 @@ export const TargetForm = <M>(h: Html.H<M>, props: TargetFormProps<M>) =>
         id: "target-y",
         label: "Y",
         unit: "m",
-        step: "0.1",
+        step: "any",
         value: props.draft.y,
         onInput: (value) => props.onInput("y", value),
       }),
@@ -43,7 +43,7 @@ export const TargetForm = <M>(h: Html.H<M>, props: TargetFormProps<M>) =>
       .attr("type", "submit")
       .class("btn solid")
       .disabled(props.pending)
-      .children(submitLabel(props.pending, "Update target", "Updating target…")),
+      .children(submitLabel(props.pending, "Move arm", "Moving arm…")),
   )
 
 export interface MotionFormProps<M> {
@@ -65,8 +65,8 @@ const motionFields: ReadonlyArray<{
 ]
 
 export const MotionForm = <M>(h: Html.H<M>, props: MotionFormProps<M>) =>
-  h.form.class("form").on("submit", () => props.onSubmit).children(
-    h.span.class("label").children("Motion"),
+  h.form.class("rail-section").on("submit", () => props.onSubmit).children(
+    h.h2.class("rail-title").children("Motion"),
     Arr.map(motionFields, ({ field, label, unit, step }) =>
       NumberField(h, {
         id: `motion-${field}`,
@@ -82,5 +82,5 @@ export const MotionForm = <M>(h: Html.H<M>, props: MotionFormProps<M>) =>
       .attr("type", "submit")
       .class("btn line")
       .disabled(props.pending)
-      .children(submitLabel(props.pending, "Save motion settings", "Saving motion…")),
+      .children(submitLabel(props.pending, "Save motion", "Saving motion…")),
   )

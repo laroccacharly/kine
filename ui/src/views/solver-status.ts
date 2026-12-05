@@ -9,70 +9,70 @@ export interface SolverStatusProps {
   readonly failure: string | null
 }
 
-const Unit = <M>(h: Html.H<M>, unit: string) => {
-  if (unit === "") {
-    return null
-  }
-  return h.span.class("u").children(unit)
-}
-
-const Chip = <M>(h: Html.H<M>, key: string, value: string, unit: string, bad = false) =>
-  h.div.key(key).class("chip", bad && "is-bad").children(
-    h.span.class("ck").children(key),
-    h.span.class("cv").children(value, Unit(h, unit)),
-  )
-
-const Row = <M>(h: Html.H<M>, key: string, value: string) =>
-  h.div.key(key).class("row").children(h.dt.class("rk").children(key), h.dd.class("rv").children(value))
-
-const metres = (value: number) => `${value.toFixed(2)} m`
-
-const targetText = (state: ArmState | null) => {
-  if (state === null) {
-    return "none"
-  }
-  return `${metres(state.target.x)}, ${metres(state.target.y)}`
-}
-
-const jointsText = (solution: ReadonlyArray<number> | null) => {
-  if (solution === null) {
-    return "none"
-  }
-  return Arr.join(Arr.map(solution, (value) => value.toFixed(4)), ", ")
-}
-
 const statusText = (success: boolean) => {
   if (success) {
-    return "ok"
+    return "Solved"
   }
-  return "fail"
+  return "No solution"
 }
 
-const Results = <M>(h: Html.H<M>, result: SolverResults, state: ArmState | null) =>
-  h.div.children(
-    h.div.class("chips").children(
-      Chip(h, "status", statusText(result.success), "", !result.success),
-      Chip(h, "runtime", (result.runtime * 1000).toFixed(1), "ms"),
-    ),
-    h.dl.class("rows").children(
-      Row(h, "reason", result.reason),
-      Row(h, "target", targetText(state)),
-      Row(h, "joints", jointsText(result.solution)),
+// The joints are numbered from the base, as the feed draws them from the shoulder out.
+const Joints = <M>(h: Html.H<M>, solution: ReadonlyArray<number> | null) => {
+  if (solution === null) {
+    return h.p.class("readout-empty").children("No joint angles")
+  }
+  return h.dl.class("readout-list is-joint").children(
+    Arr.map(solution, (value, index) =>
+      h.div.key(`joint-${index}`).class("readout-row").children(
+        h.dt.children(`Joint ${index + 1}`),
+        h.dd.children(value.toFixed(4), h.span.class("u").children("rad")),
+      ),
     ),
   )
+}
+
+const Target = <M>(h: Html.H<M>, state: ArmState | null) => {
+  if (state === null) {
+    return null
+  }
+  return h.dl.class("readout-list is-target").children(
+    h.div.key("x").class("readout-row").children(
+      h.dt.children("Target x"),
+      h.dd.children(state.target.x.toFixed(2), h.span.class("u").children("m")),
+    ),
+    h.div.key("y").class("readout-row").children(
+      h.dt.children("Target y"),
+      h.dd.children(state.target.y.toFixed(2), h.span.class("u").children("m")),
+    ),
+  )
+}
+
+const Results = <M>(h: Html.H<M>, result: SolverResults, state: ArmState | null) => [
+  h.div.key("status").class("readout-status", !result.success && "is-bad").children(
+    h.span.class("dot").attr("aria-hidden", "true"),
+    statusText(result.success),
+  ),
+  h.p.key("runtime").class("readout-big").children(
+    (result.runtime * 1000).toFixed(1),
+    h.span.class("u").children("ms"),
+  ),
+  Joints(h, result.solution),
+  Target(h, state),
+  h.p.key("reason").class("readout-reason").children(result.reason),
+]
 
 const Body = <M>(h: Html.H<M>, props: SolverStatusProps) => {
   if (props.failure !== null) {
     return h.p.class("notice is-bad").children(props.failure)
   }
   if (props.result === null) {
-    return h.p.class("notice").children("Click the feed or send a target to run the solver.")
+    return h.p.class("notice").children("Click the feed or move the arm to a target to run the solver.")
   }
   return Results(h, props.result, props.state)
 }
 
 export const SolverStatus = <M>(h: Html.H<M>, props: SolverStatusProps) =>
-  h.section.class("solver").attr("aria-labelledby", "solver-heading").children(
-    h.h2.attr("id", "solver-heading").class("label").children("Solver results"),
+  h.section.class("rail-section solver").attr("aria-labelledby", "solver-heading").children(
+    h.h2.attr("id", "solver-heading").class("rail-title").children("Solver"),
     Body(h, props),
   )

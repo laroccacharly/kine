@@ -58,7 +58,7 @@ const Overlay = AppDef.fragment((h, model: AppModel) => {
   if (status === null) {
     return [
       h.span.key("badge").class("badge is-live").children(h.span.class("pulse"), "Live"),
-      h.span.key("hint").class("lbl").children("Click anywhere to move the arm"),
+      h.span.key("hint").class("lbl").children("Click the feed to set a target"),
     ]
   }
   return [
@@ -78,8 +78,8 @@ const failureText = (failure: RequestAction | null) => {
   return requestFailureMessage[failure]
 }
 
-const Controls = AppDef.fragment((h, model: AppModel) =>
-  h.aside.class("panel").attr("aria-label", "Arm controls").children(
+const Inputs = AppDef.fragment((h, model: AppModel) =>
+  h.aside.class("rail").attr("aria-label", "Arm inputs").children(
     TargetForm(h, {
       draft: model.targetDraft,
       pending: model.targetPending,
@@ -92,6 +92,11 @@ const Controls = AppDef.fragment((h, model: AppModel) =>
       onInput: (field, value) => AppMessage.UpdatedMotionField({ field, value }),
       onSubmit: AppMessage.SubmittedMotion(),
     }),
+  ),
+)
+
+const Results = AppDef.fragment((h, model: AppModel) =>
+  h.aside.class("rail is-results").attr("aria-label", "Solver results").children(
     SolverStatus(h, {
       result: model.solver,
       state: model.arm,
@@ -102,12 +107,10 @@ const Controls = AppDef.fragment((h, model: AppModel) =>
 
 // Hidden rather than removed on the other page, so the WebRTC connection outlives a look at the guide.
 const Live = AppDef.fragment((h, model: AppModel) =>
-  h.div.class("live", model.page !== "live" && "is-hidden").children(
-    h.div.class("intro").children(
-      h.span.class("label").children("Two-joint inverse kinematics"),
-      h.h1.children("Point anywhere. The arm follows."),
-    ),
-    h.div.class("live-grid").children(Feed(h, model), Controls(h, model)),
+  h.div.class("console", model.page !== "live" && "is-hidden").children(
+    Inputs(h, model),
+    Feed(h, model),
+    Results(h, model),
   ),
 )
 
@@ -121,6 +124,6 @@ const Guide = AppDef.fragment((h, model: AppModel) => {
 export const appView = AppDef.view((h, model) =>
   h.div.class("app").children(
     Header(h, { page: model.page, onPage: (page) => AppMessage.ClickedPage({ page }) }),
-    h.main.class("wrap").children(Live(h, model), Guide(h, model)),
+    h.main.class("wrap", model.page === "live" && "is-live").children(Live(h, model), Guide(h, model)),
   ),
 )

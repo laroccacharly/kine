@@ -3,13 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#shared": "./shared/index.ts",
+    "#shared/*": "./shared/*.ts",
+    "#views/*": "./ui/src/views/*.ts"
+  },
   "scripts": {
-    "build:ui": "bun run --cwd ui build",
+    "build:ui": "rm -rf ui/dist && bun build ./ui/index.html --outdir ui/dist --minify --public-path / --conditions production --define process.env.NODE_ENV='\"production\"'",
     "dev": "bun run build:ui && alchemy dev",
     "deploy": "bun src/deploy/deploy.ts",
     "deploy:backend": "cd python && uv run deploy",
     "test:ui": "bun test --timeout 120000 ./e2e",
-    "lint": "ts-lint e2e src alchemy.run.ts"
+    "lint": "ts-lint"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",

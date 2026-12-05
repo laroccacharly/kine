@@ -9,7 +9,7 @@ An interactive two-joint inverse-kinematics simulator with smooth motion and a l
 - Forward and inverse kinematics powered by CasADi and IPOPT
 - Configurable targets, speed, acceleration, and settling behavior
 - Real-time rendered arm animation streamed to a responsive web interface
-- React frontend on a Cloudflare Worker, FastAPI backend on Modal
+- Effect UI frontend on a Cloudflare Worker, FastAPI backend on Modal
 
 ## Run locally
 

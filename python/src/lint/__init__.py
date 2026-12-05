@@ -24,5 +24,5 @@ def run(name: str, command: tuple[str, ...]) -> None:
 def main() -> None:
     run("Ruff", (find_ruff_bin(), "check"))
     run("ty", (find_ty_bin(), "check"))
-    run("Bun lint", ("bun", "run", "--cwd", "../ui", "lint"))
+    run("Bun lint", ("bun", "run", "--cwd", "..", "lint"))
     print("lint ok")

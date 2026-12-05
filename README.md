@@ -2,6 +2,8 @@
 
 An interactive two-joint inverse-kinematics simulator with smooth motion and a live WebRTC video feed.
 
+Live at [kine.laroccadev.com](https://kine.laroccadev.com).
+
 ![Two-joint robot arm in a non-default pose](robot-frame.png)
 
 ## Features

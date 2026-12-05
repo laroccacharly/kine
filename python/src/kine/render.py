@@ -1,4 +1,4 @@
-from math import cos, sin
+from math import cos, degrees, pi, sin
 
 from PIL import Image, ImageDraw, ImageFont
 from pydantic import BaseModel
@@ -15,11 +15,14 @@ class RenderConfig(BaseModel):
     link_width_px: int = 8
     target_outline_width_px: int = 2
     label_font_size_px: int = 18
+    reach_width_px: int = 1
+    reach_dash_count: int = 72
     background_rgb: tuple[int, int, int] = (18, 18, 22)
     target_rgb: tuple[int, int, int] = (120, 180, 255)
     link_rgb: tuple[int, int, int] = (220, 220, 230)
     joint_rgb: tuple[int, int, int] = (200, 80, 80)
     label_rgb: tuple[int, int, int] = (210, 210, 220)
+    reach_rgb: tuple[int, int, int] = (84, 84, 98)
 
 
 class WorldPoint(BaseModel):
@@ -98,6 +101,33 @@ def circle_bbox(center: PixelPoint, radius_px: float) -> tuple[float, float, flo
     )
 
 
+def reach_radii_m(arm: TwoJointArm) -> list[float]:
+    """The circles bounding where the tip can go: the joints turn freely, so it reaches the ring between them."""
+    inner_m = abs(arm.l1 - arm.l2)
+    outer_m = arm.l1 + arm.l2
+    if inner_m == 0:
+        return [outer_m]
+    return [inner_m, outer_m]
+
+
+def draw_dashed_circle(
+    draw: ImageDraw.ImageDraw,
+    center: PixelPoint,
+    radius_px: float,
+    config: RenderConfig,
+) -> None:
+    dash_rad = pi / config.reach_dash_count
+    for index in range(config.reach_dash_count):
+        start_rad = 2 * index * dash_rad
+        draw.arc(
+            circle_bbox(center, radius_px),
+            start=degrees(start_rad),
+            end=degrees(start_rad + dash_rad),
+            fill=config.reach_rgb,
+            width=config.reach_width_px,
+        )
+
+
 def render_arm(arm: TwoJointArm, target: TipPosition, config: RenderConfig) -> Image.Image:
     image = Image.new("RGB", (config.frame_width_px, config.frame_height_px), config.background_rgb)
     draw = ImageDraw.Draw(image)
@@ -108,6 +138,8 @@ def render_arm(arm: TwoJointArm, target: TipPosition, config: RenderConfig) -> I
     target_m = WorldPoint(x_m=target.x, y_m=target.y)
     target_px = meters_to_pixels(target_m, origin_px, px_per_m)
 
+    for radius_m in reach_radii_m(arm):
+        draw_dashed_circle(draw, origin_px, radius_m * px_per_m, config)
     draw.ellipse(
         circle_bbox(target_px, config.radius_px),
         outline=config.target_rgb,

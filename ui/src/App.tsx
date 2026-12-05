@@ -18,10 +18,19 @@ import { MotionGuide } from './MotionGuide'
 import { SolverStatus } from './SolverStatus'
 import { useArmSession } from './useArmSession'
 import { useArmVideo } from './useArmVideo'
+import { useBackendHealth } from './useBackendHealth'
+
+function feedStatus(isBackendReady: boolean, stream: MediaStream | null): string {
+  if (!isBackendReady) {
+    return 'Starting backend'
+  }
+  return stream == null ? 'Connecting' : 'Live'
+}
 
 export default function App() {
   const [page, setPage] = useState<AppPage>('live')
-  const { stream } = useArmVideo()
+  const { isBackendReady } = useBackendHealth()
+  const { stream } = useArmVideo(isBackendReady)
   const {
     state,
     solver,
@@ -30,7 +39,7 @@ export default function App() {
     saveMotionConfig,
     isTargetPending,
     isMotionConfigPending,
-  } = useArmSession()
+  } = useArmSession(isBackendReady)
 
   return (
     <AppShell
@@ -65,12 +74,12 @@ export default function App() {
             </CardDescription>
             <CardAction>
               <Badge variant={stream == null ? 'outline' : 'secondary'}>
-                {stream == null ? 'Connecting' : 'Live'}
+                {feedStatus(isBackendReady, stream)}
               </Badge>
             </CardAction>
           </CardHeader>
           <CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-0">
-            <ArmVideo stream={stream} onTarget={sendTarget} />
+            <ArmVideo stream={stream} isBackendReady={isBackendReady} onTarget={sendTarget} />
           </CardContent>
         </Card>
       )}

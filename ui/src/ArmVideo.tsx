@@ -9,6 +9,7 @@ import {
   PlayButton,
 } from '@vidstack/react'
 import {
+  LoaderCircleIcon,
   MaximizeIcon,
   MinimizeIcon,
   PauseIcon,
@@ -36,6 +37,7 @@ import '@vidstack/react/player/styles/base.css'
 
 type ArmVideoProps = {
   stream: MediaStream | null
+  isBackendReady: boolean
   onTarget: (target: TargetCommand) => void
 }
 
@@ -44,20 +46,32 @@ const controlButtonClassName =
 
 const playerSurfaceClassName = 'h-full w-full overflow-hidden bg-background'
 
-export function ArmVideo({ stream, onTarget }: ArmVideoProps) {
+function waitingMessage(isBackendReady: boolean) {
+  if (!isBackendReady) {
+    return {
+      title: 'Starting the backend',
+      description: 'The solver is waking up. This takes a few seconds after a quiet spell.',
+    }
+  }
+  return {
+    title: 'Waiting for camera',
+    description: 'The arm feed will appear here once the signaling server connects.',
+  }
+}
+
+export function ArmVideo({ stream, isBackendReady, onTarget }: ArmVideoProps) {
   if (stream == null) {
+    const waiting = waitingMessage(isBackendReady)
     return (
       <div className="player-stage">
         <div className="player-frame">
           <Empty className={`${playerSurfaceClassName} rounded-none border-0`}>
             <EmptyHeader>
               <EmptyMedia variant="icon">
-                <VideoIcon />
+                {isBackendReady ? <VideoIcon /> : <LoaderCircleIcon className="animate-spin" />}
               </EmptyMedia>
-              <EmptyTitle>Waiting for camera</EmptyTitle>
-              <EmptyDescription>
-                The arm feed will appear here once the signaling server connects.
-              </EmptyDescription>
+              <EmptyTitle>{waiting.title}</EmptyTitle>
+              <EmptyDescription>{waiting.description}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         </div>

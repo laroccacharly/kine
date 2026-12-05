@@ -43,3 +43,12 @@ def test_target_command_requires_one_complete_coordinate_system() -> None:
 
     assert missing_coordinate.status_code == 422
     assert mixed_coordinates.status_code == 422
+
+
+def test_health_answers_ok() -> None:
+    session = ArmSession(TwoJointArm(l1=1.0, l2=1.0), JointMotionConfig(), RenderConfig())
+    with TestClient(create_app(session=session)) as client:
+        response = client.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}

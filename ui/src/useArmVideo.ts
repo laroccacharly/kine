@@ -8,10 +8,13 @@ type SignalingMessage = {
   sdp: string
 }
 
-export function useArmVideo() {
+export function useArmVideo(enabled: boolean) {
   const [stream, setStream] = useState<MediaStream | null>(null)
 
   useEffect(() => {
+    if (!enabled) {
+      return
+    }
     let cancelled = false
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
@@ -47,7 +50,7 @@ export function useArmVideo() {
       ws.close()
       void pc.close()
     }
-  }, [])
+  }, [enabled])
 
   return { stream }
 }

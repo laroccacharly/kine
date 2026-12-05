@@ -9,7 +9,7 @@ from kine.arm import TwoJointArm
 from kine.render import RenderConfig, render_arm
 from kine.types import JointAngles, TipPosition
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = PROJECT_ROOT / "robot-frame.png"
 DEFAULT_SEED = 20260828
 

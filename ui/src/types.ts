@@ -32,3 +32,7 @@ export type TargetUpdateResponse = {
   state: ArmState
   solver: SolverResults
 }
+
+export type BackendHealth = {
+  status: 'ok' | 'starting'
+}

@@ -26,11 +26,12 @@ function errorMessage(reason: unknown): string | null {
   return reason instanceof Error ? reason.message : 'Request failed'
 }
 
-export function useArmSession() {
+export function useArmSession(enabled: boolean) {
   const queryClient = useQueryClient()
   const armQuery = useQuery({
     queryKey: armQueryKey,
     queryFn: ({ signal }) => request<ArmState>('/api/arm', { signal }),
+    enabled,
   })
 
   const targetMutation = useMutation({

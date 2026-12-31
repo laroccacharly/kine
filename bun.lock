@@ -10,7 +10,7 @@
         "@effect/platform-node": "4.2.0",
         "alchemy": "2.0.0-beta.88",
         "effect": "4.2.0",
-        "effect-lib": "github:laroccacharly/effect-lib#v0.47.0",
+        "effect-lib": "github:laroccacharly/effect-lib#v0.62.2",
       },
       "devDependencies": {
         "@cloudflare/workers-types": "^5.20261027.1",
@@ -255,7 +255,7 @@
 
     "effect": ["effect@4.2.0", "", {}, "sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ=="],
 
-    "effect-lib": ["effect-lib@github:laroccacharly/effect-lib#edd1179", { "peerDependencies": { "@effect/platform-bun": "^4.1.0", "alchemy": "^2.0.0-beta.88", "effect": "^4.1.0" }, "optionalPeers": ["alchemy"], "bin": { "elib": "./src/cli.ts" } }, "laroccacharly-effect-lib-edd1179", "sha512-VojZh9xR4TlpgYL2wEhxiTTwzKdRWHeXSWessd5Vq+5oj1aU0Ka6Q97HbkJZaCtTTO425vZP+VFxKq0wDrjwdA=="],
+    "effect-lib": ["effect-lib@github:laroccacharly/effect-lib#eeb64a6", { "peerDependencies": { "@effect/platform-bun": "^4.1.0", "@effect/sql-sqlite-bun": "^4.1.0", "alchemy": "^2.0.0-beta.88", "effect": "^4.1.0" }, "optionalPeers": ["@effect/sql-sqlite-bun", "alchemy"], "bin": { "elib": "./src/cli.ts" } }, "laroccacharly-effect-lib-eeb64a6", "sha512-NfEtlKT6gXdLea2hHEt3pfEzRC24B7WQV8NAdo5klpyttqmPH/O6CglFYFWY6b6nlXRaaA3nbnlLut95qXfi0A=="],
 
     "emoji-regex": ["emoji-regex@10.6.0", "", {}, "sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A=="],
 
